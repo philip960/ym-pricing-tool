@@ -111,7 +111,7 @@
       gap: 10px;
     }
 
-    .tabs {
+    .tabs, .seg {
       display: flex;
       gap: 4px;
       background: rgba(0,0,0,0.35);
@@ -119,7 +119,7 @@
       border-radius: 10px;
     }
 
-    .tab-btn {
+    .tab-btn, .seg-btn {
       flex: 1 1 auto;
       min-height: 38px;
       padding: 8px 10px;
@@ -139,6 +139,12 @@
       color: var(--bg);
       font-weight: 600;
     }
+
+    .seg { margin-bottom: 16px; }
+    .seg-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; }
+    .seg-delta { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--green); }
+    .seg-delta.down { color: var(--amber); }
+    .seg-btn.active { background: rgba(212,175,85,0.2); color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); font-weight: 600; }
 
     .listing-toggle {
       width: 100%;
@@ -161,8 +167,9 @@
       border-color: var(--gold);
     }
 
-    .listing-toggle:focus-visible, .tab-btn:focus-visible, .price-card:focus-visible,
-    .btn-option:focus-visible, .step-btn:focus-visible, .action-btn:focus-visible, .link-btn:focus-visible {
+    .listing-toggle:focus-visible, .tab-btn:focus-visible, .seg-btn:focus-visible, .price-card:focus-visible,
+    .btn-option:focus-visible, .step-btn:focus-visible, .action-btn:focus-visible, .ghost-btn:focus-visible,
+    .link-btn:focus-visible {
       outline: 2px solid var(--gold);
       outline-offset: 2px;
     }
@@ -229,7 +236,10 @@
 
     .price-card {
       position: relative;
-      display: block;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
       width: 100%;
       padding: 16px;
       background: rgba(0,0,0,0.3);
@@ -250,6 +260,7 @@
 
     .pc-label {
       display: block;
+      padding-right: 24px;
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.1em;
@@ -282,8 +293,6 @@
 
     .saving-line { margin: 14px 2px 0; font-size: 14px; color: var(--text-2); }
 
-    .form-group { margin-bottom: 18px; }
-
     label, .field-label {
       display: block;
       font-size: 12px;
@@ -312,27 +321,12 @@
 
     input.num:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,85,0.18); }
 
-    .money-input { position: relative; }
-
-    .money-input .prefix {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--gold);
-      font-size: 18px;
-      font-weight: 500;
-      pointer-events: none;
-    }
-
-    .money-input input.num { padding-left: 34px; }
-
     .btn-group { display: flex; gap: 10px; }
 
     .btn-option {
       flex: 1;
-      min-height: 48px;
-      padding: 10px;
+      min-height: 44px;
+      padding: 8px;
       background: rgba(245,241,232,0.06);
       border: 1px solid rgba(212,175,85,0.35);
       border-radius: 10px;
@@ -350,23 +344,37 @@
       font-weight: 600;
     }
 
-    .stepper { display: flex; align-items: center; gap: 10px; }
-    .stepper input.num { text-align: center; font-size: 20px; }
+    /* A label on the left, a minus / number / plus on the right. */
+    .row-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .rs-label { font-size: 15px; color: var(--text-2); }
+    .stepper { display: flex; align-items: center; gap: 6px; flex-shrink: 0; width: 164px; }
+    .stepper input.num { height: 44px; padding: 0 4px; text-align: center; font-size: 17px; }
 
     .step-btn {
-      width: 54px;
-      height: 50px;
+      width: 44px;
+      height: 44px;
       flex-shrink: 0;
       background: rgba(245,241,232,0.06);
       border: 1px solid rgba(212,175,85,0.35);
       border-radius: 10px;
       color: var(--gold);
-      font-size: 24px;
+      font-size: 22px;
       line-height: 1;
       cursor: pointer;
     }
 
     .step-btn:active { background: rgba(212,175,85,0.2); }
+
+    .row-chips { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--hair); }
+    .row-chips .btn-group { width: 164px; flex-shrink: 0; gap: 6px; }
 
     .note { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--text-3); }
 
@@ -378,6 +386,7 @@
       color: var(--gold);
       font-size: 14px;
       font-weight: 500;
+      text-align: left;
       text-decoration: underline;
       text-underline-offset: 3px;
       cursor: pointer;
@@ -418,98 +427,132 @@
 
     .line.total strong { font-size: 34px; color: var(--gold); }
 
-    .action-btn {
+    .action-btn, .ghost-btn {
       width: 100%;
       min-height: 50px;
-      margin-top: 20px;
+      margin-top: 16px;
       padding: 14px 20px;
-      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
-      border: none;
       border-radius: 10px;
-      color: var(--bg);
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.1s ease;
     }
 
-    .action-btn:active { transform: translateY(1px); }
+    .action-btn { background: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%); border: none; color: var(--bg); }
+    .ghost-btn { margin-top: 10px; background: transparent; border: 1px solid rgba(212,175,85,0.45); color: var(--gold); }
+    .action-btn:active, .ghost-btn:active { transform: translateY(1px); }
 
-    /* Menu price: question, answer, your choice, verdict. */
-    .menu-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-areas: "ask rec" "yours status" "pour pour";
-      gap: 18px 24px;
-      align-items: end;
-    }
+    /* Margin: the verdict first, then the working. */
+    .delta-box { border-radius: 16px; padding: 20px 24px; margin-bottom: 20px; }
+    .delta-box.positive { background: rgba(98,199,110,0.10); border: 1px solid rgba(98,199,110,0.35); }
+    .delta-box.negative { background: rgba(255,193,7,0.08); border: 1px solid rgba(255,193,7,0.35); }
 
-    .menu-grid > * { margin: 0; }
-    .area-ask { grid-area: ask; }
-    .area-rec { grid-area: rec; }
-    .area-yours { grid-area: yours; }
-    .area-status { grid-area: status; }
-    .area-pour { grid-area: pour; }
-
-    .result-box {
-      background: linear-gradient(135deg, rgba(212,175,85,0.16) 0%, rgba(212,175,85,0.05) 100%);
-      border: 1px solid var(--gold-line);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-
-    .result-label {
-      font-size: 11px;
+    .delta-title {
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--text-2);
-      margin-bottom: 6px;
+      margin-bottom: 14px;
     }
 
-    .result-value { font-size: 36px; color: var(--gold); }
-    .result-detail { font-size: 14px; color: var(--text-2); margin-top: 6px; }
+    .delta-box.positive .delta-title { color: var(--green); }
+    .delta-box.negative .delta-title { color: var(--amber); }
 
-    .status-box { border-radius: 12px; padding: 13px 14px; display: flex; align-items: center; gap: 12px; }
-    .status-box.ok { background: rgba(98,199,110,0.10); border: 1px solid rgba(98,199,110,0.35); }
-    .status-box.warn { background: rgba(255,193,7,0.10); border: 1px solid rgba(255,193,7,0.35); }
+    .delta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .delta-label { font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
+    .delta-value { font-size: 38px; white-space: nowrap; }
+    .delta-value.minor { font-size: 28px; }
+    .delta-box.positive .delta-value { color: var(--green); }
+    .delta-box.negative .delta-value { color: var(--amber); }
+    .delta-summary { margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
 
-    .status-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
-    .status-box.ok .status-dot { background: var(--green); }
-    .status-box.warn .status-dot { background: var(--amber); }
+    .compare { display: grid; grid-template-columns: minmax(0, 1fr) 96px 96px; margin-top: 4px; }
 
-    .status-title { font-size: 15px; font-weight: 600; }
-    .status-box.ok .status-title { color: var(--green); }
-    .status-box.warn .status-title { color: var(--amber); }
-    .status-detail { font-size: 13px; color: var(--text-2); }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-
-    .tier-card {
+    .compare > div {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: rgba(0,0,0,0.3);
-      border: 1px solid rgba(212,175,85,0.2);
-      border-radius: 14px;
-      padding: 14px 16px;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      justify-content: flex-end;
+      padding: 12px 0 12px 10px;
+      border-bottom: 1px solid var(--hair);
+      font-size: 15px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
-    .tier-card.active { border-color: var(--gold); background: rgba(212,175,85,0.12); }
+    .compare .c-label { justify-content: flex-start; padding-left: 0; text-align: left; font-size: 14px; color: var(--text-2); }
+    .compare .c-ym { color: var(--text); font-weight: 500; }
+    .compare .c-pp { color: var(--text-2); }
+    .compare .c-in { padding-top: 6px; padding-bottom: 6px; }
 
-    .tier-name {
+    .compare .c-head {
+      align-items: flex-end;
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-3);
-      margin-bottom: 3px;
     }
 
-    .tier-range { font-size: 14px; color: var(--text); }
-    .tier-uplift { font-size: 30px; color: var(--gold); white-space: nowrap; }
+    .compare .c-head.c-ym { color: var(--gold); }
+    .compare .c-strong { font-size: 16px; font-weight: 600; }
+    .compare .c-label.c-strong { font-size: 14px; color: var(--text); }
+    .compare .c-strong.c-ym { color: var(--gold); }
+    .compare .c-last { border-bottom: none; }
+
+    .cell-input { position: relative; width: 100%; }
+
+    .cell-input .prefix {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    .cell-input input.num { height: 40px; padding: 0 8px 0 22px; font-size: 16px; text-align: right; }
+
+    .settings { display: grid; gap: 14px; margin-top: 18px; }
+
+    .line .from { font-weight: 400; color: var(--text-3); }
+    .line.keepline strong { color: var(--gold); font-weight: 600; }
+
+    .rs-label small { display: block; font-size: 12px; color: var(--text-3); }
+
+    .mix-wrap { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 32px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgba(245,241,232,0.16); }
+    input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(245,241,232,0.16); }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      margin-top: -11px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+      border: 3px solid var(--bg);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid var(--bg);
+    }
 
     .rules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 
@@ -540,61 +583,6 @@
     .rule-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
     .rule-detail { font-size: 14px; color: var(--text-2); }
 
-    /* Margin: the verdict first, then the working. */
-    .delta-box { border-radius: 16px; padding: 20px 24px; margin-bottom: 20px; }
-    .delta-box.positive { background: rgba(98,199,110,0.10); border: 1px solid rgba(98,199,110,0.35); }
-    .delta-box.negative { background: rgba(255,193,7,0.08); border: 1px solid rgba(255,193,7,0.35); }
-
-    .delta-title {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-
-    .delta-box.positive .delta-title { color: var(--green); }
-    .delta-box.negative .delta-title { color: var(--amber); }
-
-    .delta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .delta-label { font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
-    .delta-value { font-size: 38px; }
-    .delta-box.positive .delta-value { color: var(--green); }
-    .delta-box.negative .delta-value { color: var(--amber); }
-    .delta-summary { margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
-
-    .compare { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; margin-top: 4px; }
-
-    .compare > div {
-      display: flex;
-      align-items: flex-end;
-      justify-content: flex-end;
-      padding: 12px 0 12px 10px;
-      border-bottom: 1px solid var(--hair);
-      font-size: 15px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .compare .c-label { justify-content: flex-start; }
-
-    .compare .c-label { padding-left: 0; text-align: left; font-size: 14px; color: var(--text-2); }
-    .compare .c-ym { color: var(--text); font-weight: 500; }
-    .compare .c-pp { color: var(--text-2); }
-
-    .compare .c-head {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-3);
-    }
-
-    .compare .c-head.c-ym { color: var(--gold); }
-    .compare .c-strong { font-size: 16px; font-weight: 600; }
-    .compare .c-strong.c-ym { color: var(--gold); }
-    .compare .c-last { border-bottom: none; }
-
     footer { border-top: 1px solid rgba(212,175,85,0.2); padding: 18px 0; margin-top: 24px; }
 
     .footer-inner {
@@ -616,15 +604,14 @@
     @media (min-width: 900px) {
       .sticky-inner { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 20px; }
       .tab-btn { padding: 8px 16px; }
-      .compare { grid-template-columns: minmax(0, 1fr) 170px 170px; }
+      .compare { grid-template-columns: minmax(0, 1fr) 150px 150px; }
     }
 
     @media (max-width: 899px) {
       .grid-2 { grid-template-columns: 1fr; }
       .logo-container { flex-direction: column; gap: 8px; text-align: center; }
-      .menu-grid { grid-template-columns: 1fr; grid-template-areas: "ask" "rec" "yours" "status" "pour"; }
-      .grid-3 { grid-template-columns: 1fr; }
       .rules-grid { grid-template-columns: 1fr; }
+      .month-grid { grid-template-columns: 1fr; gap: 12px; }
     }
 
     @media (max-width: 480px) {
@@ -633,15 +620,17 @@
       main { padding: 16px; }
       .panel { padding: 18px 16px; }
       .logo-container svg { height: 40px; }
-      .tab-btn { padding: 8px 6px; }
+      .tab-btn, .seg-btn { padding: 8px 6px; }
       .pc-value { font-size: 36px; }
       .delta-box { padding: 18px 16px; }
       .delta-value { font-size: 34px; }
     }
 
     @media (max-width: 359px) {
-      .tab-btn { font-size: 12px; padding: 8px 4px; }
+      .tab-btn, .seg-btn { font-size: 12px; padding: 8px 4px; }
       .pc-value { font-size: 32px; }
+      .delta-value { font-size: 30px; }
+      .compare { grid-template-columns: minmax(0, 1fr) 88px 88px; }
     }
   </style>
 </head>
@@ -677,14 +666,14 @@
     <div class="sticky-inner">
       <nav class="tabs" aria-label="Sections">
         <button class="tab-btn active" type="button" data-tab="offer">Offer</button>
-        <button class="tab-btn" type="button" data-tab="menu">Menu price</button>
         <button class="tab-btn" type="button" data-tab="margin">Margin</button>
+        <button class="tab-btn" type="button" data-tab="month">Month</button>
         <button class="tab-btn" type="button" data-tab="how">How it works</button>
       </nav>
       <button class="listing-toggle on" id="listingToggle" type="button" role="switch" aria-checked="true">
         <span class="switch" aria-hidden="true"></span>
         <span class="toggle-text">
-          <span class="toggle-title">Menu listing + bottle return</span>
+          <span class="toggle-title" id="toggleTitle"></span>
           <span class="toggle-sub"><span id="toggleState"></span> <strong class="toggle-inline-price" id="togglePrice"></strong> <span id="toggleHint"></span></span>
         </span>
       </button>
@@ -703,11 +692,11 @@
               <span class="pc-value display" id="priceList"></span>
               <span class="pc-sub">per bottle, ex VAT</span>
             </button>
-            <button class="price-card active" type="button" id="cardCredit" aria-pressed="true">
+            <button class="price-card active" type="button" id="cardDeal" aria-pressed="true">
               <span class="pc-check" aria-hidden="true">&#10003;</span>
-              <span class="pc-label">With credit</span>
-              <span class="pc-value display" id="priceCredit"></span>
-              <span class="pc-sub">listing + bottle return</span>
+              <span class="pc-label" id="cardDealLabel"></span>
+              <span class="pc-value display" id="priceDeal"></span>
+              <span class="pc-sub" id="cardDealSub"></span>
             </button>
           </div>
           <p class="saving-line" id="savingLine"></p>
@@ -715,137 +704,208 @@
 
         <div class="panel">
           <h2 class="section-title">Your order</h2>
-          <div class="form-group">
-            <label for="cases" id="casesLabel">Cases</label>
-            <div class="stepper">
-              <button class="step-btn" type="button" id="casesMinus" aria-label="One case less">&minus;</button>
-              <input class="num" id="cases" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off">
-              <button class="step-btn" type="button" id="casesPlus" aria-label="One case more">+</button>
+          <div class="row-stepper">
+            <span class="rs-label">Cases<small id="casesUnit"></small></span>
+            <div class="stepper" data-key="cases" data-min="1" data-max="999">
+              <button class="step-btn step-minus" type="button" aria-label="One case less">&minus;</button>
+              <input class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="Cases">
+              <button class="step-btn step-plus" type="button" aria-label="One case more">+</button>
             </div>
           </div>
-          <div class="form-group hidden" id="vatGroup">
-            <label for="vatRate">VAT rate (%)</label>
-            <input class="num" id="vatRate" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off">
+          <div class="row-stepper hidden" data-group-only>
+            <span class="rs-label">Venues</span>
+            <div class="stepper" data-key="venues" data-min="1" data-max="99">
+              <button class="step-btn step-minus" type="button" aria-label="One venue less">&minus;</button>
+              <input class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="Venues">
+              <button class="step-btn step-plus" type="button" aria-label="One venue more">+</button>
+            </div>
+          </div>
+          <div class="row-chips hidden" data-vat-row>
+            <span class="rs-label">VAT</span>
+            <div class="btn-group" data-vat-chips></div>
           </div>
           <div class="line"><span>Bottles</span><strong id="oBottles"></strong></div>
-          <div class="line"><span>Invoice today, ex VAT</span><strong id="oInvoice"></strong></div>
+          <div class="line"><span id="oInvoiceLabel">Invoice today, ex VAT</span><strong id="oInvoice"></strong></div>
           <div class="line"><span id="oVatLabel">VAT</span><strong id="oVat"></strong></div>
-          <div class="line"><span>Invoice today, inc VAT</span><strong id="oTotal"></strong></div>
+          <div class="line"><span id="oTotalLabel">Invoice today, inc VAT</span><strong id="oTotal"></strong></div>
           <div class="line credit" id="oCreditLine"><span>Credit on your next order</span><strong id="oCredit"></strong></div>
-          <div class="line total"><span>Net cost after credit</span><strong class="display" id="oNet"></strong></div>
+          <div class="line total"><span id="oNetLabel">Net cost after credit</span><strong class="display" id="oNet"></strong></div>
           <p class="note" id="orderNote"></p>
           <button class="action-btn" type="button" id="copyBtn">Copy offer</button>
+          <button class="ghost-btn" type="button" id="copyLinkBtn">Copy link to this setup</button>
         </div>
       </div>
-    </div>
-
-    <!-- Menu price -->
-    <div class="tab-content" id="tab-menu">
-      <div class="panel">
-        <h2 class="section-title">Your menu</h2>
-        <div class="menu-grid">
-          <div class="area-ask">
-            <label for="premiumCocktail">Your premium pour cocktail price</label>
-            <div class="money-input">
-              <span class="prefix" aria-hidden="true">€</span>
-              <input class="num" id="premiumCocktail" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off">
-            </div>
-          </div>
-          <div class="result-box area-rec">
-            <div class="result-label">Recommended You &amp; Me price</div>
-            <div class="result-value display" id="recPrice"></div>
-            <div class="result-detail" id="recDetail"></div>
-          </div>
-          <div class="area-yours">
-            <label for="ymMenuPrice">Your You &amp; Me cocktail price</label>
-            <div class="money-input">
-              <span class="prefix" aria-hidden="true">€</span>
-              <input class="num" id="ymMenuPrice" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off">
-            </div>
-            <button class="link-btn hidden" type="button" id="useRecommended">Use the recommended price</button>
-          </div>
-          <div class="status-box ok area-status" id="menuStatus">
-            <div class="status-dot"></div>
-            <div>
-              <div class="status-title" id="menuStatusTitle"></div>
-              <div class="status-detail" id="menuStatusDetail"></div>
-            </div>
-          </div>
-          <div class="area-pour">
-            <span class="field-label">Pour size</span>
-            <div class="btn-group" id="pourGroup"></div>
-            <p class="note" id="pourNote"></p>
-          </div>
-        </div>
-      </div>
-
-      <h2 class="section-title spaced">Menu price ladder</h2>
-      <div class="grid-3" id="ladder"></div>
-      <p class="note" id="floorNote"></p>
     </div>
 
     <!-- Margin -->
     <div class="tab-content" id="tab-margin">
-      <div class="delta-box positive" id="deltaBox">
-        <h3 class="delta-title">Your extra margin with You &amp; Me</h3>
+      <div class="seg" id="serveSeg">
+        <button class="seg-btn active" type="button" data-serve="cocktail"><span>Cocktail</span><span class="seg-delta" id="segCocktail"></span></button>
+        <button class="seg-btn" type="button" data-serve="glass"><span>By the glass</span><span class="seg-delta" id="segGlass"></span></button>
+        <button class="seg-btn" type="button" data-serve="table"><span>Bottle service</span><span class="seg-delta" id="segTable"></span></button>
+      </div>
+
+      <div class="delta-box positive" id="verdict">
+        <h3 class="delta-title" id="verdictTitle"></h3>
         <div class="delta-grid">
           <div>
-            <div class="delta-label">Per cocktail</div>
-            <div class="delta-value display" id="deltaCocktail"></div>
+            <div class="delta-label" id="deltaLabelA"></div>
+            <div class="delta-value display" id="deltaServe"></div>
           </div>
-          <div>
-            <div class="delta-label">Per bottle</div>
+          <div id="deltaBottleWrap">
+            <div class="delta-label" id="deltaLabelB"></div>
             <div class="delta-value display" id="deltaBottle"></div>
           </div>
         </div>
-        <p class="delta-summary" id="deltaSummary"></p>
+        <p class="delta-summary" id="verdictText"></p>
+        <button class="link-btn hidden" type="button" id="useSuggested"></button>
       </div>
 
-      <div class="panel">
-        <h2 class="section-title">The working</h2>
-        <div class="form-group">
-          <label for="premiumBottle">Your premium pour bottle cost, ex VAT</label>
-          <div class="money-input">
-            <span class="prefix" aria-hidden="true">€</span>
-            <input class="num" id="premiumBottle" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off">
+      <div class="grid-2">
+        <div class="panel">
+          <h2 class="section-title">The working</h2>
+          <div class="compare">
+            <div class="c-label c-head"></div>
+            <div class="c-head c-pp">Today</div>
+            <div class="c-head c-ym">You &amp; Me</div>
+
+            <div class="c-label">Menu price</div>
+            <div class="c-in"><div class="cell-input"><span class="prefix" aria-hidden="true">€</span><input class="num" id="housePrice" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="Your menu price today"></div></div>
+            <div class="c-in"><div class="cell-input"><span class="prefix" aria-hidden="true">€</span><input class="num" id="ymPrice" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="Your You and Me menu price"></div></div>
+
+            <div class="c-label">Bottle cost</div>
+            <div class="c-in"><div class="cell-input"><span class="prefix" aria-hidden="true">€</span><input class="num" id="houseBottle" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="Your vodka bottle cost today"></div></div>
+            <div class="c-ym" id="ymBottle"></div>
+
+            <div class="c-label">Price ex VAT</div>
+            <div class="c-pp" id="houseNet"></div>
+            <div class="c-ym" id="ymNet"></div>
+
+            <div class="c-label" data-serve-only>Vodka per serve</div>
+            <div class="c-pp" id="houseCost" data-serve-only></div>
+            <div class="c-ym" id="ymCost" data-serve-only></div>
+
+            <div class="c-label c-strong">You keep</div>
+            <div class="c-pp c-strong" id="houseKeep"></div>
+            <div class="c-ym c-strong" id="ymKeep"></div>
+
+            <div class="c-label" data-serve-only>Per bottle</div>
+            <div class="c-pp" id="houseKeepBottle" data-serve-only></div>
+            <div class="c-ym" id="ymKeepBottle" data-serve-only></div>
+
+            <div class="c-label c-last">Cost ratio</div>
+            <div class="c-pp c-last" id="houseRatio"></div>
+            <div class="c-ym c-last" id="ymRatio"></div>
+          </div>
+
+          <div class="settings">
+            <div data-serve-only>
+              <span class="field-label">Pour size</span>
+              <div class="btn-group" id="pourGroup"></div>
+            </div>
+            <div class="hidden" data-vat-row>
+              <span class="field-label">VAT in your menu prices</span>
+              <div class="btn-group" data-vat-chips></div>
+            </div>
+          </div>
+          <p class="note" id="workingNote"></p>
+        </div>
+
+        <div class="panel">
+          <h2 class="section-title" id="ratioTitle">Cost ratio or euros?</h2>
+          <div class="line"><span>Vodka cost ratio</span><strong><span class="from" id="ratioFrom"></span> &rarr; <span id="ratioTo"></span></strong></div>
+          <div class="line keepline"><span id="keepLabel"></span><strong><span class="from" id="keepFrom"></span> &rarr; <span id="keepTo"></span></strong></div>
+          <p class="note" id="ratioText"></p>
+
+          <div class="mix-wrap">
+            <label for="mix" id="mixLabel"></label>
+            <input type="range" id="mix" min="5" max="50" step="5">
+            <div class="line"><span>Overall vodka cost ratio</span><strong id="mixRatio"></strong></div>
+            <div class="line"><span id="mixKeepLabel"></span><strong id="mixKeep"></strong></div>
+            <div class="line credit" id="mixDeltaLine"><span>Extra with You &amp; Me</span><strong id="mixDelta"></strong></div>
+          </div>
+          <button class="ghost-btn" type="button" id="copyMarginBtn">Copy this comparison</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Month -->
+    <div class="tab-content" id="tab-month">
+      <div class="delta-box positive" id="monthBox">
+        <h3 class="delta-title">Extra margin with You &amp; Me</h3>
+        <div class="delta-grid month-grid">
+          <div>
+            <div class="delta-label">Per month</div>
+            <div class="delta-value display" id="monthTotal"></div>
+          </div>
+          <div>
+            <div class="delta-label">Per year</div>
+            <div class="delta-value minor display" id="yearTotal"></div>
           </div>
         </div>
+        <p class="delta-summary" id="monthText"></p>
+      </div>
 
-        <div class="compare">
-          <div class="c-label c-head"></div>
-          <div class="c-head c-ym">You &amp; Me</div>
-          <div class="c-head c-pp">Premium pour</div>
-
-          <div class="c-label">Menu price</div>
-          <div class="c-ym" id="ymMenu"></div>
-          <div class="c-pp" id="ppMenu"></div>
-
-          <div class="c-label">Bottle cost</div>
-          <div class="c-ym" id="ymBottle"></div>
-          <div class="c-pp" id="ppBottle"></div>
-
-          <div class="c-label">Vodka per cocktail</div>
-          <div class="c-ym" id="ymCost"></div>
-          <div class="c-pp" id="ppCost"></div>
-
-          <div class="c-label">Margin per cocktail</div>
-          <div class="c-ym c-strong" id="ymGross"></div>
-          <div class="c-pp c-strong" id="ppGross"></div>
-
-          <div class="c-label c-last">Margin per bottle</div>
-          <div class="c-ym c-strong c-last" id="ymGrossBottle"></div>
-          <div class="c-pp c-strong c-last" id="ppGrossBottle"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <h2 class="section-title">Your month with You &amp; Me</h2>
+          <div class="row-stepper">
+            <span class="rs-label">Cocktails<small>a day</small></span>
+            <div class="stepper" data-key="cocktailsDay" data-min="0" data-max="999">
+              <button class="step-btn step-minus" type="button" aria-label="One less">&minus;</button>
+              <input class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="You and Me cocktails a day">
+              <button class="step-btn step-plus" type="button" aria-label="One more">+</button>
+            </div>
+          </div>
+          <div class="row-stepper">
+            <span class="rs-label">Glasses<small>a day</small></span>
+            <div class="stepper" data-key="glassesDay" data-min="0" data-max="999">
+              <button class="step-btn step-minus" type="button" aria-label="One less">&minus;</button>
+              <input class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="You and Me glasses a day">
+              <button class="step-btn step-plus" type="button" aria-label="One more">+</button>
+            </div>
+          </div>
+          <div class="row-stepper">
+            <span class="rs-label">Table bottles<small>a month</small></span>
+            <div class="stepper" data-key="tableMonth" data-min="0" data-max="999">
+              <button class="step-btn step-minus" type="button" aria-label="One less">&minus;</button>
+              <input class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="Bottles at the table a month">
+              <button class="step-btn step-plus" type="button" aria-label="One more">+</button>
+            </div>
+          </div>
+          <div class="row-stepper">
+            <span class="rs-label">Days open<small>a month</small></span>
+            <div class="stepper" data-key="days" data-min="1" data-max="31">
+              <button class="step-btn step-minus" type="button" aria-label="One less">&minus;</button>
+              <input class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="Days open a month">
+              <button class="step-btn step-plus" type="button" aria-label="One more">+</button>
+            </div>
+          </div>
+          <div class="row-stepper hidden" data-group-only>
+            <span class="rs-label">Venues</span>
+            <div class="stepper" data-key="venues" data-min="1" data-max="99">
+              <button class="step-btn step-minus" type="button" aria-label="One venue less">&minus;</button>
+              <input class="num" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="Venues">
+              <button class="step-btn step-plus" type="button" aria-label="One venue more">+</button>
+            </div>
+          </div>
+          <p class="note">Menu prices and bottle costs come from the Margin tab.</p>
         </div>
 
-        <p class="note" id="marginInputs"></p>
-        <button class="link-btn" type="button" id="editMenuPrices">Change the menu prices</button>
+        <div class="panel">
+          <h2 class="section-title">Where it comes from</h2>
+          <div class="line"><span id="mCocktailsLabel"></span><strong id="mCocktails"></strong></div>
+          <div class="line"><span id="mGlassesLabel"></span><strong id="mGlasses"></strong></div>
+          <div class="line"><span id="mTableLabel"></span><strong id="mTable"></strong></div>
+          <div class="line total"><span>Per month</span><strong class="display" id="mTotal"></strong></div>
+          <p class="note" id="monthNote"></p>
+        </div>
       </div>
-      <p class="note">Menu prices include VAT, bottle costs exclude it. Margins are shown ex VAT and count the vodka only, not the other ingredients.</p>
     </div>
 
     <!-- How it works -->
     <div class="tab-content" id="tab-how">
-      <h2 class="section-title" id="howTitle">How the credit works</h2>
+      <h2 class="section-title" id="howTitle"></h2>
       <div class="rules-grid" id="howSteps"></div>
 
       <h2 class="section-title spaced">Good to know</h2>
@@ -855,14 +915,14 @@
 
   <footer>
     <div class="footer-inner">
-      <div class="footer-text">You &amp; Me Vodka • Europe Venue Pricing 2026 v2</div>
+      <div class="footer-text">You &amp; Me Vodka • Europe Venue Pricing 2026 v3</div>
       <div class="footer-text">Tier above. Margin protected. Visibility rewarded.</div>
       <div class="footer-text"><a href="uk/index.html">UK edition</a></div>
     </div>
   </footer>
 
   <!-- Market settings: the only place prices live. Edit src/markets.json, then run build.py. -->
-  <script id="ym-config" type="application/json">{"code": "eu", "short": "Europe", "currency": "€", "listPrice": 75.8, "credit": 15, "returnOnlyCredit": 5, "vatRate": 21, "vatEditable": true, "bottleMl": 700, "bottleLabel": "70cl", "caseSize": 6, "pours": [35, 40, 50], "defaultPour": 35, "pourUnit": "cl", "ladder": [{"from": 21, "uplift": 4, "name": "Super Premium"}, {"from": 18, "uplift": 3, "name": "Core Premium"}, {"from": 0, "uplift": 2, "name": "Entry Premium"}], "floor": 18, "defaults": {"cases": 2, "premiumCocktail": 18, "premiumBottle": 35}}</script>
+  <script id="ym-config" type="application/json">{"code": "eu", "short": "Europe", "currency": "€", "cashWord": "euros", "listPrice": 75.8, "deals": {"standard": {"type": "credit", "amount": 15, "unit": 6, "toggle": "Menu listing + bottle return", "card": "With credit", "cardSub": "listing + bottle return"}, "group": {"type": "price", "unit": 12, "toggle": "Group price, cocktail on the card", "card": "Group price", "cardSub": "cases of 12, cocktail on the card"}}, "returnOnlyCredit": 5, "vatRate": 21, "vatOptions": [21, 20], "bottleMl": 700, "bottleLabel": "70cl", "pours": [35, 40, 50], "defaultPour": 35, "pourUnit": "cl", "uplift": 4, "floor": 18, "tableFactor": 1.5, "defaults": {"cases": 2, "houseBottle": 35, "houseCocktail": 18, "houseGlass": 14, "houseTable": 200, "cocktailsDay": 10, "glassesDay": 4, "tableMonth": 4, "days": 26}}</script>
 
   <!-- Pure calculations. No page access, so test.mjs can check them. -->
   <script id="ym-logic">
@@ -875,117 +935,223 @@
         return (round2(n) < 0 ? '−' : '') + m.currency + s;
       }
 
-      // Whole amounts read better without decimals: "£15", but "£64.80".
+      // Whole amounts read better without decimals: "15", but "64.80".
       function amount(m, n) { return Number.isInteger(n) ? m.currency + n : money(m, n); }
 
       function signed(m, n) { return (round2(n) > 0 ? '+' : '') + money(m, n); }
 
-      function bottlePrice(m, listingOn) {
-        return round2(listingOn ? m.listPrice - m.credit : m.listPrice);
+      // Whole units for the big projections, where cents would only pretend to be precise.
+      function cash(m, n) {
+        var v = Math.round(n);
+        return (v < 0 ? '−' : '') + m.currency + Math.abs(v).toLocaleString('en-GB');
       }
 
-      // The credit comes off the NEXT order, so today's invoice is always at list price.
+      function signedCash(m, n) { return (Math.round(n) > 0 ? '+' : '') + cash(m, n); }
+
+      function pct(n) { return (Math.round(n * 10) / 10).toFixed(1) + '%'; }
+
+      function whole(n, min) { return Math.max(min, Math.round(n) || min); }
+
+      // The deal in play. A "price" deal has no price of its own on the page: it comes from the
+      // link that opened the tool, so agreed prices are never published here.
+      function deal(m, s) {
+        var d = m.deals[s.deal];
+        if (d && d.type === 'price' && s.customPrice > 0 && s.customPrice < m.listPrice) {
+          return { key: s.deal, type: 'price', price: round2(s.customPrice), unit: d.unit,
+            toggle: d.toggle, card: d.card, cardSub: d.cardSub };
+        }
+        var st = m.deals.standard;
+        return { key: 'standard', type: 'credit', amount: st.amount, unit: st.unit,
+          toggle: st.toggle, card: st.card, cardSub: st.cardSub };
+      }
+
+      function dealPrice(m, s) {
+        var d = deal(m, s);
+        return round2(d.type === 'credit' ? m.listPrice - d.amount : d.price);
+      }
+
+      // What a bottle ends up costing the venue with the button on or off.
+      function bottlePrice(m, s) { return s.on ? dealPrice(m, s) : m.listPrice; }
+
+      // A credit comes off the NEXT order, so that invoice is at list price. An agreed price is on the invoice itself.
       function offer(m, s) {
-        var cases = Math.max(1, Math.round(s.cases));
-        var bottles = cases * m.caseSize;
-        var price = bottlePrice(m, s.listingOn);
-        var invoiceExVat = round2(bottles * m.listPrice);
+        var d = deal(m, s);
+        var cases = whole(s.cases, 1);
+        var venues = whole(s.venues, 1);
+        var bottles = cases * d.unit * venues;
+        var price = bottlePrice(m, s);
+        var saving = round2(m.listPrice - dealPrice(m, s));
+        var invoicePrice = (s.on && d.type === 'price') ? d.price : m.listPrice;
+        var invoiceExVat = round2(bottles * invoicePrice);
         var vat = round2(invoiceExVat * s.vatRate / 100);
-        var credit = s.listingOn ? round2(bottles * m.credit) : 0;
+        var credit = (s.on && d.type === 'credit') ? round2(bottles * d.amount) : 0;
         return {
+          type: d.type,
+          unit: d.unit,
           cases: cases,
+          venues: venues,
           bottles: bottles,
           price: price,
-          casePrice: round2(price * m.caseSize),
-          savingPerCase: s.listingOn ? round2(m.credit * m.caseSize) : 0,
+          casePrice: round2(price * d.unit),
+          saving: saving,
+          savingPerCase: s.on ? round2(saving * d.unit) : 0,
           invoiceExVat: invoiceExVat,
           vat: vat,
           invoiceIncVat: round2(invoiceExVat + vat),
           credit: credit,
-          possibleCredit: round2(bottles * m.credit),
+          possibleSaving: round2(bottles * saving),
           net: round2(invoiceExVat - credit)
         };
       }
 
-      function tier(m, premiumCocktail) {
-        for (var i = 0; i < m.ladder.length; i++) {
-          if (premiumCocktail >= m.ladder[i].from) return m.ladder[i];
-        }
-        return m.ladder[m.ladder.length - 1];
+      // Whole serves only: a 70cl bottle gives 17 pours of 4 cl, not 17.5.
+      function serves(m, pourMl) { return Math.floor(m.bottleMl / pourMl); }
+
+      // The menu price we suggest next to the venue's own.
+      function suggested(m, housePrice, kind) {
+        if (kind === 'table') return Math.round(housePrice * m.tableFactor / 10) * 10;
+        var p = round2(housePrice + m.uplift);
+        return kind === 'cocktail' ? Math.max(p, m.floor) : p;
       }
 
-      function recommended(m, premiumCocktail) {
-        return Math.max(round2(premiumCocktail + tier(m, premiumCocktail).uplift), m.floor);
-      }
-
-      function serves(m, pourMl) { return m.bottleMl / pourMl; }
-
+      // Menu prices include VAT, bottle costs do not: strip VAT first.
+      // n = serves per bottle (1 when the whole bottle is sold at the table).
       function side(menuPrice, bottleCost, n, vatFactor) {
         var net = menuPrice / vatFactor;
         var cost = bottleCost / n;
         return {
           menuPrice: menuPrice,
           bottleCost: bottleCost,
+          net: round2(net),
           cost: round2(cost),
-          gross: round2(net - cost),
-          grossBottle: round2((net - cost) * n),
-          rawGross: net - cost
+          keep: round2(net - cost),
+          keepBottle: round2(net * n - bottleCost),
+          ratio: net > 0 ? cost / net * 100 : 0,
+          rawNet: net,
+          rawCost: cost,
+          rawKeep: net - cost
         };
       }
 
-      // Menu prices include VAT, bottle costs do not: strip VAT before comparing.
-      function margin(m, s) {
-        var n = serves(m, s.pourMl);
+      // kind: 'cocktail', 'glass' or 'table'.
+      function compare(m, s, kind) {
+        var n = kind === 'table' ? 1 : serves(m, s.pourMl);
         var vatFactor = 1 + s.vatRate / 100;
-        var ymBottle = bottlePrice(m, s.listingOn);
-        var ym = side(s.ymMenuPrice, ymBottle, n, vatFactor);
-        var pp = side(s.premiumCocktail, s.premiumBottle, n, vatFactor);
+        var house = side(s.prices[kind].house, s.houseBottle, n, vatFactor);
+        var ym = side(s.prices[kind].ym, bottlePrice(m, s), n, vatFactor);
         return {
+          kind: kind,
           serves: n,
+          house: house,
           ym: ym,
-          pp: pp,
-          deltaCocktail: round2(ym.gross - pp.gross),
-          deltaBottle: round2(ym.grossBottle - pp.grossBottle),
-          breakEven: round2((pp.rawGross + ymBottle / n) * vatFactor)
+          delta: round2(ym.keep - house.keep),
+          deltaBottle: round2(ym.keepBottle - house.keepBottle),
+          // You & Me menu price that leaves the same money as today, and the one that leaves the same ratio.
+          sameMoney: round2((house.rawKeep + ym.rawCost) * vatFactor),
+          sameRatio: house.ratio > 0 ? round2(ym.rawCost / (house.ratio / 100) * vatFactor) : null
+        };
+      }
+
+      // What happens to the venue's own numbers when a share of these serves is You & Me.
+      function mix(c, sharePct, base) {
+        var share = Math.min(100, Math.max(0, sharePct)) / 100;
+        var cost = share * c.ym.rawCost + (1 - share) * c.house.rawCost;
+        var net = share * c.ym.rawNet + (1 - share) * c.house.rawNet;
+        var before = round2(base * c.house.keep);
+        var after = round2(base * (share * c.ym.keep + (1 - share) * c.house.keep));
+        return {
+          ratioBefore: c.house.ratio,
+          ratioAfter: net > 0 ? cost / net * 100 : 0,
+          before: before,
+          after: after,
+          delta: round2(after - before)
+        };
+      }
+
+      // Extra margin over a month, against selling the same serves with the venue's vodka today.
+      function month(m, s) {
+        var c = compare(m, s, 'cocktail');
+        var g = compare(m, s, 'glass');
+        var t = compare(m, s, 'table');
+        var venues = whole(s.venues, 1);
+        var nCocktails = venues * s.days * s.cocktailsDay;
+        var nGlasses = venues * s.days * s.glassesDay;
+        var nTable = venues * s.tableMonth;
+        var cocktails = round2(nCocktails * c.delta);
+        var glasses = round2(nGlasses * g.delta);
+        var table = round2(nTable * t.delta);
+        var total = round2(cocktails + glasses + table);
+        var bottles = Math.ceil((nCocktails + nGlasses) / c.serves + nTable);
+        var unit = deal(m, s).unit;
+        return {
+          nCocktails: nCocktails, nGlasses: nGlasses, nTable: nTable,
+          cocktails: cocktails, glasses: glasses, table: table,
+          total: total, year: round2(total * 12),
+          bottles: bottles, cases: Math.ceil(bottles / unit), unit: unit
         };
       }
 
       function pourLabel(m, ml) { return m.pourUnit === 'cl' ? (ml / 10) + ' cl' : ml + ' ml'; }
 
-      function servesLabel(n) { return (Math.round(n * 10) / 10) + ' serves'; }
-
       function offerText(m, s) {
         var o = offer(m, s);
+        var d = deal(m, s);
         var lines = [
           'You & Me Vodka, ' + m.short + ' venue pricing (ex VAT)',
           '',
-          m.bottleLabel + ' bottle, list price: ' + money(m, m.listPrice),
-          'With menu listing + bottle return: ' + money(m, bottlePrice(m, true)) +
-            ' (' + amount(m, m.credit) + ' credit per bottle)'
+          m.bottleLabel + ' bottle, list price: ' + money(m, m.listPrice)
         ];
-        if (m.returnOnlyCredit) {
-          lines.push('With bottle return only: ' + money(m, m.listPrice - m.returnOnlyCredit) +
-            ' (' + amount(m, m.returnOnlyCredit) + ' credit per bottle)');
+        if (d.type === 'credit') {
+          lines.push('With menu listing + bottle return: ' + money(m, dealPrice(m, s)) +
+            ' (' + amount(m, d.amount) + ' credit per bottle)');
+          if (m.returnOnlyCredit) {
+            lines.push('With bottle return only: ' + money(m, m.listPrice - m.returnOnlyCredit) +
+              ' (' + amount(m, m.returnOnlyCredit) + ' credit per bottle)');
+          }
+        } else {
+          lines.push('Group price: ' + money(m, d.price) + ' per bottle, in cases of ' + d.unit +
+            ', with one You & Me cocktail on the card');
         }
         lines.push('');
-        lines.push('Example: ' + o.cases + (o.cases === 1 ? ' case' : ' cases') + ' (' + o.bottles + ' bottles)');
-        lines.push('Invoice today: ' + money(m, o.invoiceExVat) + ' ex VAT, ' +
-          money(m, o.invoiceIncVat) + ' inc ' + s.vatRate + '% VAT');
-        if (s.listingOn) {
+        lines.push('Example: ' + o.cases + (o.cases === 1 ? ' case' : ' cases') +
+          (o.venues > 1 ? ' for each of ' + o.venues + ' venues' : '') + ' (' + o.bottles + ' bottles)');
+        lines.push('Invoice' + (d.type === 'credit' ? ' today' : '') + ': ' + money(m, o.invoiceExVat) +
+          ' ex VAT, ' + money(m, o.invoiceIncVat) + ' inc ' + s.vatRate + '% VAT');
+        if (s.on && d.type === 'credit') {
           lines.push('Credit on your next order: ' + money(m, o.credit));
           lines.push('Net cost: ' + money(m, o.net));
         }
         lines.push('');
-        lines.push('The credit applies to your next order when a You & Me cocktail is on your menu ' +
-          'and the bottles are returned intact.');
+        lines.push(d.type === 'credit'
+          ? 'The credit applies to your next order when a You & Me cocktail is on your menu ' +
+            'and the bottles are returned intact.'
+          : 'The group price applies while a You & Me cocktail is on your card.');
+        return lines.join('\n');
+      }
+
+      function marginText(m, s) {
+        var names = { cocktail: 'Cocktail', glass: 'By the glass', table: 'Bottle at the table' };
+        var lines = [
+          'You & Me Vodka: what you keep after VAT and vodka',
+          'You & Me bottle ' + money(m, bottlePrice(m, s)) + ' ex VAT, your vodka today ' +
+            money(m, s.houseBottle) + '. ' + pourLabel(m, s.pourMl) + ' pour, ' + serves(m, s.pourMl) +
+            ' serves per bottle, VAT ' + s.vatRate + '%.',
+          ''
+        ];
+        ['cocktail', 'glass', 'table'].forEach(function (kind) {
+          var c = compare(m, s, kind);
+          lines.push(names[kind] + ': today ' + money(m, c.house.menuPrice) + ' keeps ' + money(m, c.house.keep) +
+            ', You & Me ' + money(m, c.ym.menuPrice) + ' keeps ' + money(m, c.ym.keep) +
+            ' (' + signed(m, c.delta) + ')');
+        });
         return lines.join('\n');
       }
 
       return {
-        round2: round2, money: money, amount: amount, signed: signed,
-        bottlePrice: bottlePrice, offer: offer, tier: tier, recommended: recommended,
-        serves: serves, margin: margin, pourLabel: pourLabel, servesLabel: servesLabel,
-        offerText: offerText
+        round2: round2, money: money, amount: amount, signed: signed, cash: cash, signedCash: signedCash, pct: pct,
+        deal: deal, dealPrice: dealPrice, bottlePrice: bottlePrice, offer: offer,
+        serves: serves, suggested: suggested, compare: compare, mix: mix, month: month,
+        pourLabel: pourLabel, offerText: offerText, marginText: marginText
       };
     })();
   </script>
@@ -995,20 +1161,45 @@
       'use strict';
 
       var M = JSON.parse(document.getElementById('ym-config').textContent);
+      var D = M.defaults;
+      var KINDS = ['cocktail', 'glass', 'table'];
+      var TABS = ['offer', 'margin', 'month', 'how'];
       var $ = function (id) { return document.getElementById(id); };
+      var all = function (selector) { return Array.prototype.slice.call(document.querySelectorAll(selector)); };
       var money = function (n) { return YM.money(M, n); };
       var amount = function (n) { return YM.amount(M, n); };
+      var signed = function (n) { return YM.signed(M, n); };
       var setText = function (id, text) { $(id).textContent = text; };
 
       var state = {
-        listingOn: true,
-        cases: M.defaults.cases,
+        deal: 'standard',
+        customPrice: null,
+        on: true,
+        cases: D.cases,
+        venues: 1,
         vatRate: M.vatRate,
         pourMl: M.defaultPour,
-        premiumCocktail: M.defaults.premiumCocktail,
-        premiumBottle: M.defaults.premiumBottle,
-        ymMenuPrice: YM.recommended(M, M.defaults.premiumCocktail),
-        menuAuto: true
+        houseBottle: D.houseBottle,
+        prices: {
+          cocktail: { house: D.houseCocktail, ym: 0 },
+          glass: { house: D.houseGlass, ym: 0 },
+          table: { house: D.houseTable, ym: 0 }
+        },
+        // The You & Me price follows our suggestion until someone types their own.
+        auto: { cocktail: true, glass: true, table: true },
+        serve: 'cocktail',
+        mix: 20,
+        cocktailsDay: D.cocktailsDay,
+        glassesDay: D.glassesDay,
+        tableMonth: D.tableMonth,
+        days: D.days,
+        tab: 'offer'
+      };
+
+      var WORDS = {
+        cocktail: { one: 'cocktail', many: 'cocktails' },
+        glass: { one: 'glass', many: 'glasses' },
+        table: { one: 'bottle', many: 'bottles' }
       };
 
       // Accepts "18,5" as well as "18.5".
@@ -1034,15 +1225,124 @@
         return card;
       }
 
-      // Parts of the page that never change after load.
+      // ---- The link: everything on screen lives in the address after the #, so a setup can be
+      // prepared, shared and reopened. Nothing after the # is sent to the server.
+      function readLink() {
+        var raw = (window.location.hash || '').replace(/^#/, '');
+        if (!raw) return;
+        var q = {};
+        raw.split('&').forEach(function (pair) {
+          var i = pair.indexOf('=');
+          if (i > 0) q[pair.slice(0, i)] = decodeURIComponent(pair.slice(i + 1));
+        });
+        var num = function (key) {
+          if (q[key] === undefined || q[key] === '') return null;
+          var n = parseFloat(String(q[key]).replace(',', '.'));
+          return isFinite(n) && n >= 0 ? n : null;
+        };
+        var int = function (key, min, max) {
+          var n = num(key);
+          return n === null ? null : Math.min(max, Math.max(min, Math.round(n)));
+        };
+
+        var bp = num('bp');
+        if (q.d === 'group' && M.deals.group && bp !== null && bp > 0 && bp < M.listPrice) {
+          state.deal = 'group';
+          state.customPrice = YM.round2(bp);
+        }
+        if (q.on !== undefined) state.on = q.on !== '0';
+        if (q.listing !== undefined) state.on = q.listing !== 'off';
+        if (int('cs', 1, 999) !== null) state.cases = int('cs', 1, 999);
+        if (int('cases', 1, 999) !== null) state.cases = int('cases', 1, 999);
+        if (int('vn', 1, 99) !== null && state.deal === 'group') state.venues = int('vn', 1, 99);
+        if (num('v') !== null && M.vatOptions.length && num('v') <= 30) state.vatRate = num('v');
+        var pour = num('p') !== null ? num('p') : num('pour');
+        if (pour !== null && M.pours.indexOf(pour) !== -1) state.pourMl = pour;
+        if (num('hb') !== null) state.houseBottle = num('hb');
+        [['c', 'cocktail'], ['g', 'glass'], ['t', 'table']].forEach(function (pair) {
+          var house = num('h' + pair[0]);
+          var ym = num('y' + pair[0]);
+          if (house !== null) state.prices[pair[1]].house = house;
+          if (ym !== null) { state.prices[pair[1]].ym = ym; state.auto[pair[1]] = false; }
+        });
+        if (KINDS.indexOf(q.s) !== -1) state.serve = q.s;
+        if (int('mx', 5, 50) !== null) state.mix = Math.round(int('mx', 5, 50) / 5) * 5;
+        if (int('cd', 0, 999) !== null) state.cocktailsDay = int('cd', 0, 999);
+        if (int('gd', 0, 999) !== null) state.glassesDay = int('gd', 0, 999);
+        if (int('tm', 0, 999) !== null) state.tableMonth = int('tm', 0, 999);
+        if (int('dm', 1, 31) !== null) state.days = int('dm', 1, 31);
+        var tab = q.t || q.tab;
+        if (TABS.indexOf(tab) !== -1) state.tab = tab;
+      }
+
+      function linkParams() {
+        var out = [];
+        var add = function (key, value) { out.push(key + '=' + encodeURIComponent(String(value))); };
+        if (state.deal === 'group') { add('d', 'group'); add('bp', state.customPrice); }
+        if (!state.on) add('on', 0);
+        if (state.cases !== D.cases) add('cs', state.cases);
+        if (state.venues !== 1) add('vn', state.venues);
+        if (state.vatRate !== M.vatRate) add('v', state.vatRate);
+        if (state.pourMl !== M.defaultPour) add('p', state.pourMl);
+        if (state.houseBottle !== D.houseBottle) add('hb', state.houseBottle);
+        [['c', 'cocktail', 'houseCocktail'], ['g', 'glass', 'houseGlass'], ['t', 'table', 'houseTable']].forEach(function (x) {
+          if (state.prices[x[1]].house !== D[x[2]]) add('h' + x[0], state.prices[x[1]].house);
+          if (!state.auto[x[1]]) add('y' + x[0], state.prices[x[1]].ym);
+        });
+        if (state.serve !== 'cocktail') add('s', state.serve);
+        if (state.mix !== 20) add('mx', state.mix);
+        if (state.cocktailsDay !== D.cocktailsDay) add('cd', state.cocktailsDay);
+        if (state.glassesDay !== D.glassesDay) add('gd', state.glassesDay);
+        if (state.tableMonth !== D.tableMonth) add('tm', state.tableMonth);
+        if (state.days !== D.days) add('dm', state.days);
+        if (state.tab !== 'offer') add('t', state.tab);
+        return out.join('&');
+      }
+
+      function syncLink() {
+        var params = linkParams();
+        try {
+          window.history.replaceState(null, '', params ? '#' + params : window.location.pathname + window.location.search);
+        } catch (e) { /* the page still works without it */ }
+      }
+
+      // ---- Parts of the page that never change after load.
       function buildStatic() {
-        var listing = YM.bottlePrice(M, true);
+        var d = YM.deal(M, state);
+        var dealPrice = YM.dealPrice(M, state);
 
+        setText('toggleTitle', d.toggle);
         setText('priceList', money(M.listPrice));
-        setText('priceCredit', money(listing));
-        setText('casesLabel', 'Cases (' + M.caseSize + ' bottles each)');
+        setText('cardDealLabel', d.card);
+        setText('priceDeal', money(dealPrice));
+        setText('cardDealSub', d.cardSub);
+        setText('casesUnit', d.unit + ' bottles each');
+        setText('ratioTitle', 'Cost ratio or ' + M.cashWord + '?');
+        setText('workingNote', 'Menu prices include VAT, bottle costs exclude it. "You keep" is what is left ' +
+          'after the vodka, before the other ingredients.');
 
-        if (M.vatEditable) $('vatGroup').classList.remove('hidden');
+        if (d.type === 'price') {
+          all('[data-group-only]').forEach(function (node) { node.classList.remove('hidden'); });
+          $('oCreditLine').classList.add('hidden');
+          setText('oInvoiceLabel', 'Invoice, ex VAT');
+          setText('oTotalLabel', 'Invoice, inc VAT');
+          setText('oNetLabel', 'Total, ex VAT');
+        }
+
+        if (M.vatOptions.length) {
+          all('[data-vat-row]').forEach(function (node) { node.classList.remove('hidden'); });
+          var rates = M.vatOptions.slice();
+          if (rates.indexOf(state.vatRate) === -1) rates.push(state.vatRate);
+          all('[data-vat-chips]').forEach(function (group) {
+            rates.forEach(function (rate) {
+              var btn = el('button', 'btn-option', rate + '%');
+              btn.type = 'button';
+              btn.dataset.vat = String(rate);
+              btn.addEventListener('click', function () { state.vatRate = rate; render(); });
+              group.appendChild(btn);
+            });
+          });
+        }
 
         M.pours.forEach(function (ml) {
           var btn = el('button', 'btn-option', YM.pourLabel(M, ml));
@@ -1052,47 +1352,35 @@
           $('pourGroup').appendChild(btn);
         });
 
-        // Ladder, lowest tier first.
-        var tiers = M.ladder.slice().reverse();
-        tiers.forEach(function (t, i) {
-          var next = tiers[i + 1];
-          var range;
-          if (i === 0) range = 'Premium pour under ' + amount(next.from);
-          else if (next) range = 'Premium pour ' + amount(t.from) + ' to ' + money(next.from - 0.01);
-          else range = 'Premium pour ' + amount(t.from) + ' and above';
-          var card = el('div', 'tier-card');
-          card.dataset.from = String(t.from);
-          var text = el('div');
-          text.appendChild(el('div', 'tier-name', t.name));
-          text.appendChild(el('div', 'tier-range', range));
-          card.appendChild(text);
-          card.appendChild(el('div', 'tier-uplift display', '+' + amount(t.uplift)));
-          $('ladder').appendChild(card);
-        });
-
-        setText('floorNote', 'We recommend ' + money(M.floor) + ' or more for a You & Me cocktail.');
-
-        setText('howTitle', 'How the ' + amount(M.credit) + ' credit works');
-        var steps = [
-          ['List a You & Me cocktail on your menu', 'By name, so your guests can ask for it.'],
-          ['Send us a photo of the menu', 'A photo or a screenshot is all we need.'],
-          ['Return the empty bottles intact', 'Each bottle you return counts.'],
-          [amount(M.credit) + ' per bottle comes off your next order',
-            money(M.listPrice) + ' becomes ' + money(listing) + '.'],
-          ['Stay on the menu, keep the price',
-            'If the cocktail comes off the menu, the list price of ' + money(M.listPrice) + ' applies.']
-        ];
+        var steps;
+        if (d.type === 'credit') {
+          setText('howTitle', 'How the ' + amount(d.amount) + ' credit works');
+          steps = [
+            ['List a You & Me cocktail on your menu', 'By name, so your guests can ask for it.'],
+            ['Send us a photo of the menu', 'A photo or a screenshot is all we need.'],
+            ['Return the empty bottles intact', 'Each bottle you return counts.'],
+            [amount(d.amount) + ' per bottle comes off your next order',
+              money(M.listPrice) + ' becomes ' + money(dealPrice) + '.'],
+            ['Stay on the menu, keep the price',
+              'If the cocktail comes off the menu, the list price of ' + money(M.listPrice) + ' applies.']
+          ];
+        } else {
+          setText('howTitle', 'How the group price works');
+          steps = [
+            ['One You & Me cocktail on the card', 'By name, in your venues, so your guests can ask for it.'],
+            ['Order by the case of ' + d.unit, 'One price for all your venues.'],
+            [money(dealPrice) + ' per bottle on the invoice', 'The list price is ' + money(M.listPrice) + '.'],
+            ['Stay on the card, keep the price', 'The group price applies while the cocktail is on the card.']
+          ];
+        }
         steps.forEach(function (s, i) { $('howSteps').appendChild(ruleCard(i + 1, s[0], s[1])); });
 
-        var lowest = tiers[0].uplift;
-        var highest = tiers[tiers.length - 1].uplift;
         var facts = [
-          ['Prices exclude VAT', M.bottleLabel + ' bottle, ' + M.caseSize + ' bottles per case.'],
-          ['Recommended menu price',
-            'One step above your premium pour: +' + amount(lowest) + ' to +' + amount(highest) +
-            ', from ' + money(M.floor) + '.']
+          ['Prices exclude VAT', M.bottleLabel + ' bottle, ' + d.unit + ' bottles per case.'],
+          ['Suggested menu price',
+            'Your vodka serve today + ' + amount(M.uplift) + ', for the cocktail and by the glass.']
         ];
-        if (M.returnOnlyCredit) {
+        if (d.type === 'credit' && M.returnOnlyCredit) {
           facts.push(['Bottle return on its own',
             'Without a menu listing, returned bottles earn a ' + amount(M.returnOnlyCredit) +
             ' credit: ' + money(M.listPrice - M.returnOnlyCredit) + ' per bottle.']);
@@ -1100,29 +1388,25 @@
         facts.forEach(function (f) { $('howFacts').appendChild(ruleCard('i', f[0], f[1])); });
       }
 
-      function render() {
-        var on = state.listingOn;
-        var price = YM.bottlePrice(M, on);
-        var o = YM.offer(M, state);
+      function setInput(id, value) {
+        var input = $(id);
+        if (document.activeElement !== input) input.value = String(value);
+      }
 
-        // The button
-        var toggle = $('listingToggle');
-        toggle.classList.toggle('on', on);
-        toggle.setAttribute('aria-checked', String(on));
-        setText('toggleState', on ? 'On ·' : 'Off ·');
-        setText('togglePrice', money(price));
-        setText('toggleHint', on ? 'per bottle, ' + amount(M.credit) + ' credit' : 'per bottle, list price');
+      function renderOffer(d, o, price) {
+        var on = state.on;
+        var dealPrice = YM.dealPrice(M, state);
 
-        // Offer
-        $('cardCredit').classList.toggle('active', on);
-        $('cardCredit').setAttribute('aria-pressed', String(on));
+        $('cardDeal').classList.toggle('active', on);
+        $('cardDeal').setAttribute('aria-pressed', String(on));
         $('cardList').classList.toggle('active', !on);
         $('cardList').setAttribute('aria-pressed', String(!on));
+
+        var caseWord = 'A case of ' + d.unit + ' costs ' + money(o.casePrice);
         setText('savingLine', on
-          ? 'You save ' + amount(M.credit) + ' per bottle. A case of ' + M.caseSize + ' costs ' +
-            money(o.casePrice) + ', ' + money(o.savingPerCase) + ' less than list.'
-          : 'A case of ' + M.caseSize + ' costs ' + money(o.casePrice) + '. Switch on menu listing + ' +
-            'bottle return to save ' + amount(M.credit) + ' per bottle.');
+          ? 'You save ' + amount(o.saving) + ' per bottle. ' + caseWord + ', ' + money(o.savingPerCase) + ' less than list.'
+          : caseWord + '. Switch on ' + (d.type === 'credit' ? 'menu listing + bottle return' : 'the group price') +
+            ' to save ' + amount(o.saving) + ' per bottle.');
 
         setText('oBottles', String(o.bottles));
         setText('oInvoice', money(o.invoiceExVat));
@@ -1130,115 +1414,198 @@
         setText('oVat', money(o.vat));
         setText('oTotal', money(o.invoiceIncVat));
         setText('oCredit', money(o.credit));
-        $('oCreditLine').className = 'line ' + (on ? 'credit' : 'muted');
+        if (d.type === 'credit') $('oCreditLine').className = 'line ' + (on ? 'credit' : 'muted');
         setText('oNet', money(o.net));
 
         var note;
-        if (on) {
-          note = 'That is ' + money(price) + ' per bottle. The ' + amount(M.credit) + ' credit per bottle ' +
-            'comes off your next order, once a You & Me cocktail is on your menu and the bottles are ' +
-            'returned intact.';
-        } else {
-          note = 'That is ' + money(price) + ' per bottle, the list price. With menu listing + bottle ' +
-            'return, this order earns a ' + money(o.possibleCredit) + ' credit towards the next one.';
-          if (M.returnOnlyCredit) {
-            note += ' Bottle return on its own earns a ' + amount(M.returnOnlyCredit) +
-              ' credit per bottle (' + money(M.listPrice - M.returnOnlyCredit) + ').';
+        if (d.type === 'credit') {
+          if (on) {
+            note = 'That is ' + money(price) + ' per bottle. The ' + amount(d.amount) + ' credit per bottle ' +
+              'comes off your next order, once a You & Me cocktail is on your menu and the bottles are ' +
+              'returned intact.';
+          } else {
+            note = 'That is ' + money(price) + ' per bottle, the list price. With menu listing + bottle ' +
+              'return, this order earns a ' + money(o.possibleSaving) + ' credit towards the next one.';
+            if (M.returnOnlyCredit) {
+              note += ' Bottle return on its own earns a ' + amount(M.returnOnlyCredit) +
+                ' credit per bottle (' + money(M.listPrice - M.returnOnlyCredit) + ').';
+            }
           }
+        } else if (on) {
+          note = 'That is ' + money(dealPrice) + ' per bottle on the invoice, in cases of ' + d.unit +
+            ', while a You & Me cocktail is on your card.';
+        } else {
+          note = 'That is ' + money(price) + ' per bottle, the list price. At the group price this order costs ' +
+            money(o.possibleSaving) + ' less.';
         }
         setText('orderNote', note);
-
-        // Menu price
-        var t = YM.tier(M, state.premiumCocktail);
-        var rec = YM.recommended(M, state.premiumCocktail);
-        if (state.menuAuto) state.ymMenuPrice = rec;
-        if (state.menuAuto && document.activeElement !== $('ymMenuPrice')) {
-          $('ymMenuPrice').value = String(rec);
-        }
-        $('useRecommended').classList.toggle('hidden', state.menuAuto);
-
-        setText('recPrice', money(rec));
-        setText('recDetail', state.premiumCocktail + t.uplift >= M.floor
-          ? 'Your premium pour ' + money(state.premiumCocktail) + ' + ' + amount(t.uplift)
-          : 'Our recommended minimum for a You & Me cocktail');
-
-        var onTarget = state.ymMenuPrice >= rec;
-        $('menuStatus').className = 'status-box area-status ' + (onTarget ? 'ok' : 'warn');
-        setText('menuStatusTitle', onTarget ? 'On target' : 'Below our recommendation');
-        setText('menuStatusDetail', onTarget
-          ? 'At or above the recommended ' + money(rec)
-          : 'We recommend ' + money(rec) + ' or more');
-
-        Array.prototype.forEach.call($('pourGroup').children, function (btn) {
-          btn.classList.toggle('active', Number(btn.dataset.pour) === state.pourMl);
-        });
-        Array.prototype.forEach.call($('ladder').children, function (card) {
-          card.classList.toggle('active', Number(card.dataset.from) === t.from);
-        });
-
-        // Margin
-        var g = YM.margin(M, state);
-        setText('pourNote', YM.servesLabel(g.serves) + ' per ' + M.bottleLabel + ' bottle');
-        setText('marginInputs', 'Based on menu prices of ' + money(state.ymMenuPrice) + ' (You & Me) and ' +
-          money(state.premiumCocktail) + ' (premium pour), with a ' + YM.pourLabel(M, state.pourMl) + ' pour.');
-
-        setText('ymMenu', money(g.ym.menuPrice));
-        setText('ymBottle', money(g.ym.bottleCost));
-        setText('ymCost', money(g.ym.cost));
-        setText('ymGross', money(g.ym.gross));
-        setText('ymGrossBottle', money(g.ym.grossBottle));
-        setText('ppMenu', money(g.pp.menuPrice));
-        setText('ppBottle', money(g.pp.bottleCost));
-        setText('ppCost', money(g.pp.cost));
-        setText('ppGross', money(g.pp.gross));
-        setText('ppGrossBottle', money(g.pp.grossBottle));
-
-        var ahead = g.deltaCocktail > 0;
-        $('deltaBox').className = 'delta-box ' + (ahead ? 'positive' : 'negative');
-        setText('deltaCocktail', YM.signed(M, g.deltaCocktail));
-        setText('deltaBottle', YM.signed(M, g.deltaBottle));
-        var summary;
-        if (ahead) {
-          summary = 'You earn ' + money(g.deltaCocktail) + ' more per cocktail and ' +
-            money(g.deltaBottle) + ' more per bottle with You & Me than with your premium pour.';
-        } else {
-          summary = 'At this menu price, You & Me does not yet earn you more than your premium pour. ' +
-            'It does above ' + money(g.breakEven) + ' on the menu.';
-          if (!on) summary += ' Switching on menu listing + bottle return also lifts your margin.';
-        }
-        setText('deltaSummary', summary);
       }
 
-      function showTab(name) {
-        if (!$('tab-' + name)) return;
-        Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function (btn) {
-          btn.classList.toggle('active', btn.dataset.tab === name);
+      function renderMargin() {
+        var kind = state.serve;
+        var word = WORDS[kind];
+        var isServe = kind !== 'table';
+        var c = YM.compare(M, state, kind);
+        var ahead = c.delta > 0;
+
+        all('.seg-btn').forEach(function (btn) { btn.classList.toggle('active', btn.dataset.serve === kind); });
+        [['cocktail', 'segCocktail'], ['glass', 'segGlass'], ['table', 'segTable']].forEach(function (pair) {
+          var each = YM.compare(M, state, pair[0]);
+          setText(pair[1], signed(each.delta));
+          $(pair[1]).className = 'seg-delta' + (each.delta > 0 ? '' : ' down');
         });
-        Array.prototype.forEach.call(document.querySelectorAll('.tab-content'), function (panel) {
-          panel.classList.toggle('active', panel.id === 'tab-' + name);
+        all('[data-serve-only]').forEach(function (node) { node.classList.toggle('hidden', !isServe); });
+
+        // Verdict
+        $('verdict').className = 'delta-box ' + (ahead ? 'positive' : 'negative');
+        setText('verdictTitle', ahead ? 'You keep more with You & Me'
+          : (c.delta === 0 ? 'The same as today' : 'Not yet more than today'));
+        setText('deltaLabelA', isServe ? 'Per ' + word.one : 'Per bottle at the table');
+        setText('deltaServe', signed(c.delta));
+        $('deltaBottleWrap').classList.toggle('hidden', !isServe);
+        setText('deltaLabelB', 'Per bottle (' + c.serves + ' serves)');
+        setText('deltaBottle', signed(c.deltaBottle));
+
+        var text;
+        if (ahead && isServe) {
+          text = 'Each You & Me ' + word.one + ' leaves you ' + money(c.delta) + ' more than your ' + word.one +
+            ' today, after VAT and vodka. Over one bottle that is ' + money(c.deltaBottle) + ' more.';
+        } else if (ahead) {
+          text = 'Each You & Me bottle sold at the table leaves you ' + money(c.delta) +
+            ' more than your bottle today, after VAT and the bottle cost.';
+        } else {
+          text = 'At ' + money(c.ym.menuPrice) + ', a You & Me ' + word.one + ' leaves you ' +
+            (c.delta === 0 ? 'the same as' : money(Math.abs(c.delta)) + ' less than') + ' your ' + word.one +
+            ' today. It leaves you more above ' + money(c.sameMoney) + '.';
+        }
+        setText('verdictText', text);
+
+        var suggestion = YM.suggested(M, state.prices[kind].house, kind);
+        var showSuggest = isServe && !state.auto[kind] && state.prices[kind].ym < suggestion;
+        $('useSuggested').classList.toggle('hidden', !showSuggest);
+        setText('useSuggested', 'Set to ' + money(suggestion) + ' (today + ' + amount(M.uplift) + ')');
+
+        // The working
+        setInput('housePrice', state.prices[kind].house);
+        setInput('ymPrice', state.prices[kind].ym);
+        setInput('houseBottle', state.houseBottle);
+        setText('ymBottle', money(c.ym.bottleCost));
+        setText('houseNet', money(c.house.net));
+        setText('ymNet', money(c.ym.net));
+        setText('houseCost', money(c.house.cost));
+        setText('ymCost', money(c.ym.cost));
+        setText('houseKeep', money(c.house.keep));
+        setText('ymKeep', money(c.ym.keep));
+        setText('houseKeepBottle', money(c.house.keepBottle));
+        setText('ymKeepBottle', money(c.ym.keepBottle));
+        setText('houseRatio', YM.pct(c.house.ratio));
+        setText('ymRatio', YM.pct(c.ym.ratio));
+
+        all('#pourGroup .btn-option').forEach(function (btn) {
+          btn.classList.toggle('active', Number(btn.dataset.pour) === state.pourMl);
+          btn.textContent = YM.pourLabel(M, Number(btn.dataset.pour));
         });
+        all('[data-vat-chips] .btn-option').forEach(function (btn) {
+          btn.classList.toggle('active', Number(btn.dataset.vat) === state.vatRate);
+        });
+
+        // Cost ratio or money
+        setText('ratioFrom', YM.pct(c.house.ratio));
+        setText('ratioTo', YM.pct(c.ym.ratio));
+        setText('keepLabel', 'You keep per ' + word.one);
+        setText('keepFrom', money(c.house.keep));
+        setText('keepTo', money(c.ym.keep));
+
+        var higher = c.ym.ratio > c.house.ratio;
+        var ratioText = higher
+          ? (ahead ? 'The ratio is higher, and so is what you keep.' : 'The ratio is higher, and what you keep is not yet.')
+          : (ahead ? 'The ratio is no higher, and you keep more.' : 'The ratio is no higher, and what you keep is not yet more.');
+        ratioText += ' To keep the same as today, You & Me needs ' + money(c.sameMoney) + ' on the menu.';
+        if (c.sameRatio !== null && higher) {
+          ratioText += ' To keep the same ratio it would need ' + money(c.sameRatio) + '.';
+        }
+        setText('ratioText', ratioText);
+
+        var base = isServe ? 100 : 10;
+        var mx = YM.mix(c, state.mix, base);
+        setText('mixLabel', 'You & Me share of your vodka ' + word.many + ': ' + state.mix + '%');
+        if (document.activeElement !== $('mix')) $('mix').value = String(state.mix);
+        setText('mixRatio', YM.pct(mx.ratioBefore) + ' → ' + YM.pct(mx.ratioAfter));
+        var mixExtra = Math.round(mx.after) - Math.round(mx.before);
+        setText('mixKeepLabel', 'You keep per ' + base + ' ' + word.many);
+        setText('mixKeep', YM.cash(M, mx.before) + ' → ' + YM.cash(M, mx.after));
+        setText('mixDelta', YM.signedCash(M, mixExtra));
+        $('mixDeltaLine').className = 'line ' + (mixExtra > 0 ? 'credit' : 'muted');
+      }
+
+      function renderMonth() {
+        var mo = YM.month(M, state);
+        var c = YM.compare(M, state, 'cocktail');
+        var g = YM.compare(M, state, 'glass');
+        var t = YM.compare(M, state, 'table');
+
+        $('monthBox').className = 'delta-box ' + (mo.total > 0 ? 'positive' : 'negative');
+        setText('monthTotal', YM.signedCash(M, mo.total));
+        setText('yearTotal', YM.signedCash(M, mo.year));
+        setText('monthText', 'Against selling the same serves with your vodka today, at today’s menu prices' +
+          (state.venues > 1 ? ', across ' + state.venues + ' venues.' : '.'));
+
+        setText('mCocktailsLabel', mo.nCocktails + ' cocktails × ' + signed(c.delta));
+        setText('mCocktails', signed(mo.cocktails));
+        setText('mGlassesLabel', mo.nGlasses + ' glasses × ' + signed(g.delta));
+        setText('mGlasses', signed(mo.glasses));
+        setText('mTableLabel', mo.nTable + ' bottles at the table × ' + signed(t.delta));
+        setText('mTable', signed(mo.table));
+        setText('mTotal', signed(mo.total));
+        setText('monthNote', 'That is about ' + mo.bottles + (mo.bottles === 1 ? ' bottle' : ' bottles') +
+          ' of You & Me a month: ' + mo.cases + (mo.cases === 1 ? ' case' : ' cases') + ' of ' + mo.unit + '.');
+      }
+
+      function render() {
+        // Follow our suggested price until someone types their own.
+        KINDS.forEach(function (kind) {
+          if (state.auto[kind]) state.prices[kind].ym = YM.suggested(M, state.prices[kind].house, kind);
+        });
+
+        var d = YM.deal(M, state);
+        var o = YM.offer(M, state);
+        var price = YM.bottlePrice(M, state);
+
+        // The button
+        var toggle = $('listingToggle');
+        toggle.classList.toggle('on', state.on);
+        toggle.setAttribute('aria-checked', String(state.on));
+        setText('toggleState', state.on ? 'On ·' : 'Off ·');
+        setText('togglePrice', money(price));
+        setText('toggleHint', !state.on ? 'per bottle, list price'
+          : (d.type === 'credit' ? 'per bottle, ' + amount(d.amount) + ' credit' : 'per bottle, ex VAT'));
+
+        all('.stepper[data-key] input').forEach(function (input) {
+          if (document.activeElement !== input) input.value = String(state[input.parentNode.dataset.key]);
+        });
+
+        renderOffer(d, o, price);
+        renderMargin();
+        renderMonth();
+        syncLink();
+      }
+
+      function showTab(name, keepScroll) {
+        if (TABS.indexOf(name) === -1) return;
+        state.tab = name;
+        all('.tab-btn').forEach(function (btn) { btn.classList.toggle('active', btn.dataset.tab === name); });
+        all('.tab-content').forEach(function (panel) { panel.classList.toggle('active', panel.id === 'tab-' + name); });
         // Start each tab at its top, without jumping back up to the logo.
         // (The bar's resting place is just below the header; its own offsetTop moves while it is pinned.)
         var barTop = document.querySelector('header').offsetHeight;
-        if (window.scrollY > barTop) window.scrollTo(0, barTop);
+        if (!keepScroll && window.scrollY > barTop) window.scrollTo(0, barTop);
+        syncLink();
       }
 
-      function setListing(on) {
-        state.listingOn = on;
-        render();
-      }
-
-      function setCases(n) {
-        state.cases = Math.min(999, Math.max(1, Math.round(n) || 1));
-        $('cases').value = String(state.cases);
-        render();
-      }
-
-      function copyOffer() {
-        var text = YM.offerText(M, state);
+      function copyText(text, buttonId, label) {
         var done = function () {
-          setText('copyBtn', 'Copied');
-          setTimeout(function () { setText('copyBtn', 'Copy offer'); }, 1800);
+          setText(buttonId, 'Copied');
+          setTimeout(function () { setText(buttonId, label); }, 1800);
         };
         var fallback = function () {
           var area = el('textarea');
@@ -1251,7 +1618,7 @@
           var copied = false;
           try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
           document.body.removeChild(area);
-          if (copied) done(); else setText('copyBtn', 'Copy not available');
+          if (copied) done(); else setText(buttonId, 'Copy not available');
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(done, fallback);
@@ -1260,82 +1627,86 @@
         }
       }
 
-      // Optional start state from the address, e.g. #listing=off&cases=3&tab=margin
-      function applyHash() {
-        var hash = window.location.hash.replace(/^#/, '');
-        if (!hash) return;
-        hash.split('&').forEach(function (pair) {
-          var parts = pair.split('=');
-          var key = parts[0];
-          var value = decodeURIComponent(parts[1] || '');
-          if (key === 'listing') state.listingOn = value !== 'off';
-          if (key === 'cases') state.cases = Math.min(999, Math.max(1, Math.round(parseNum(value)) || 1));
-          if (key === 'pour' && M.pours.indexOf(Number(value)) !== -1) state.pourMl = Number(value);
-          if (key === 'tab') showTab(value);
-        });
-      }
-
       // Each listener is registered exactly once.
       function wire() {
-        $('listingToggle').addEventListener('click', function () { setListing(!state.listingOn); });
-        $('cardList').addEventListener('click', function () { setListing(false); });
-        $('cardCredit').addEventListener('click', function () { setListing(true); });
+        $('listingToggle').addEventListener('click', function () { state.on = !state.on; render(); });
+        $('cardList').addEventListener('click', function () { state.on = false; render(); });
+        $('cardDeal').addEventListener('click', function () { state.on = true; render(); });
 
-        Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function (btn) {
+        all('.tab-btn').forEach(function (btn) {
           btn.addEventListener('click', function () { showTab(btn.dataset.tab); });
         });
-        $('editMenuPrices').addEventListener('click', function () { showTab('menu'); });
 
-        $('casesMinus').addEventListener('click', function () { setCases(state.cases - 1); });
-        $('casesPlus').addEventListener('click', function () { setCases(state.cases + 1); });
-        $('cases').addEventListener('change', function (e) { setCases(parseNum(e.target.value)); });
+        all('.seg-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () { state.serve = btn.dataset.serve; render(); });
+        });
 
-        $('vatRate').addEventListener('input', function (e) {
-          state.vatRate = Math.min(30, parseNum(e.target.value));
+        all('.stepper[data-key]').forEach(function (box) {
+          var key = box.dataset.key;
+          var min = Number(box.dataset.min);
+          var max = Number(box.dataset.max);
+          var set = function (n) {
+            var v = Math.round(n);
+            state[key] = Math.min(max, Math.max(min, isFinite(v) ? v : min));
+            render();
+          };
+          box.querySelector('.step-minus').addEventListener('click', function () { set(state[key] - 1); });
+          box.querySelector('.step-plus').addEventListener('click', function () { set(state[key] + 1); });
+          box.querySelector('input').addEventListener('change', function (e) { set(parseNum(e.target.value)); });
+        });
+
+        $('housePrice').addEventListener('input', function (e) {
+          state.prices[state.serve].house = parseNum(e.target.value);
           render();
         });
 
-        $('premiumCocktail').addEventListener('input', function (e) {
-          state.premiumCocktail = parseNum(e.target.value);
+        $('ymPrice').addEventListener('input', function (e) {
+          state.prices[state.serve].ym = parseNum(e.target.value);
+          state.auto[state.serve] = false;
           render();
         });
 
-        $('ymMenuPrice').addEventListener('input', function (e) {
-          state.ymMenuPrice = parseNum(e.target.value);
-          state.menuAuto = false;
+        $('houseBottle').addEventListener('input', function (e) {
+          state.houseBottle = parseNum(e.target.value);
           render();
         });
 
-        $('useRecommended').addEventListener('click', function () {
-          state.menuAuto = true;
+        $('useSuggested').addEventListener('click', function () {
+          state.auto[state.serve] = true;
           render();
         });
 
-        $('premiumBottle').addEventListener('input', function (e) {
-          state.premiumBottle = parseNum(e.target.value);
+        $('mix').addEventListener('input', function (e) {
+          state.mix = Math.min(50, Math.max(5, Math.round(parseNum(e.target.value) / 5) * 5));
           render();
         });
 
         // Tap a field and type: the old value is selected, so there is nothing to delete first.
         // The keyboard's Done key closes the keyboard.
-        Array.prototype.forEach.call(document.querySelectorAll('input.num'), function (input) {
+        all('input.num').forEach(function (input) {
           input.addEventListener('focus', function () {
             setTimeout(function () { if (document.activeElement === input) input.select(); }, 0);
           });
           input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
+          input.addEventListener('blur', function () { render(); });
         });
 
-        $('copyBtn').addEventListener('click', copyOffer);
+        $('copyBtn').addEventListener('click', function () {
+          copyText(YM.offerText(M, state), 'copyBtn', 'Copy offer');
+        });
+        $('copyMarginBtn').addEventListener('click', function () {
+          copyText(YM.marginText(M, state), 'copyMarginBtn', 'Copy this comparison');
+        });
+        $('copyLinkBtn').addEventListener('click', function () {
+          syncLink();
+          copyText(window.location.href, 'copyLinkBtn', 'Copy link to this setup');
+        });
       }
 
+      readLink();
       buildStatic();
-      applyHash();
-      $('cases').value = String(state.cases);
-      $('vatRate').value = String(state.vatRate);
-      $('premiumCocktail').value = String(state.premiumCocktail);
-      $('premiumBottle').value = String(state.premiumBottle);
-      $('ymMenuPrice').value = String(state.ymMenuPrice);
       wire();
+      showTab(state.tab, true);
       render();
     })();
   </script>
