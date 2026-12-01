@@ -465,6 +465,30 @@
     .delta-value.minor { font-size: 28px; }
     .delta-box.positive .delta-value { color: var(--green); }
     .delta-box.negative .delta-value { color: var(--amber); }
+
+    /* The price ladder: one tappable row per menu price */
+    #ladderPanel { margin-bottom: 16px; }
+    .ladder { display: grid; gap: 6px; }
+    .ladder-head, .ladder-row {
+      display: grid; grid-template-columns: 0.9fr 1.1fr 1.25fr 0.9fr; gap: 8px;
+      align-items: center; text-align: right;
+    }
+    .ladder.no-bottle .ladder-head, .ladder.no-bottle .ladder-row { grid-template-columns: 1fr 1.25fr 0.9fr; }
+    .ladder-head { padding: 0 12px 2px; font-size: 12px; font-weight: 600; color: var(--text-3); }
+    .ladder-head span, .ladder-row span { white-space: nowrap; }
+    .ladder-head span:first-child, .ladder-row span:first-child { text-align: left; }
+    .ladder-row {
+      width: 100%; min-height: 46px; padding: 8px 12px;
+      border: 1px solid var(--hair); border-radius: 12px; background: transparent;
+      color: var(--text); font-family: var(--ui); font-size: 14px; font-variant-numeric: tabular-nums;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .ladder-row .l-price { font-size: 15px; font-weight: 600; }
+    .ladder-row .l-ratio { color: var(--text-3); }
+    .ladder-row.up .l-delta { color: var(--green); font-weight: 600; }
+    .ladder-row.down .l-delta { color: var(--amber); font-weight: 600; }
+    .ladder-row.current { border-color: var(--gold-line); background: rgba(212,175,85,0.10); }
+    .ladder-row.current .l-price { color: var(--gold); }
     .delta-summary { margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
 
     .compare { display: grid; grid-template-columns: minmax(0, 1fr) 96px 96px; margin-top: 4px; }
@@ -761,6 +785,12 @@
         <button class="link-btn hidden" type="button" id="useSuggested"></button>
       </div>
 
+      <div class="panel" id="ladderPanel">
+        <h2 class="section-title">At each menu price, against today</h2>
+        <div class="ladder" id="ladder"></div>
+        <p class="note" id="ladderNote"></p>
+      </div>
+
       <div class="grid-2">
         <div class="panel">
           <h2 class="section-title">The working</h2>
@@ -922,7 +952,7 @@
   </footer>
 
   <!-- Market settings: the only place prices live. Edit src/markets.json, then run build.py. -->
-  <script id="ym-config" type="application/json">{"code": "uk", "short": "UK", "currency": "£", "cashWord": "pounds", "listPrice": 64.8, "deals": {"standard": {"type": "credit", "amount": 15, "unit": 6, "toggle": "Menu listing + bottle return", "card": "With credit", "cardSub": "listing + bottle return"}}, "returnOnlyCredit": 0, "vatRate": 20, "vatOptions": [], "bottleMl": 700, "bottleLabel": "70cl", "pours": [25, 35, 50], "defaultPour": 50, "pourUnit": "ml", "uplift": 4, "floor": 18, "tableFactor": 1.5, "defaults": {"cases": 2, "houseBottle": 30, "houseCocktail": 18, "houseGlass": 12, "houseTable": 250, "cocktailsDay": 10, "glassesDay": 4, "tableMonth": 4, "days": 26}}</script>
+  <script id="ym-config" type="application/json">{"code": "uk", "short": "UK", "currency": "£", "cashWord": "pounds", "listPrice": 64.8, "deals": {"standard": {"type": "credit", "amount": 15, "unit": 6, "toggle": "Menu listing + bottle return", "card": "With credit", "cardSub": "listing + bottle return"}}, "returnOnlyCredit": 0, "vatRate": 20, "vatOptions": [], "bottleMl": 700, "bottleLabel": "70cl", "pours": [25, 35, 50], "defaultPour": 50, "pourUnit": "ml", "uplift": 4, "ladder": {"serve": [0, 2, 5, 7, 11], "table": [0, 50, 100, 200]}, "floor": 18, "tableFactor": 1.5, "defaults": {"cases": 2, "houseBottle": 30, "houseCocktail": 18, "houseGlass": 12, "houseTable": 250, "cocktailsDay": 10, "glassesDay": 4, "tableMonth": 4, "days": 26}}</script>
 
   <!-- Pure calculations. No page access, so test.mjs can check them. -->
   <script id="ym-logic">
@@ -1048,8 +1078,34 @@
           deltaBottle: round2(ym.keepBottle - house.keepBottle),
           // You & Me menu price that leaves the same money as today, and the one that leaves the same ratio.
           sameMoney: round2((house.rawKeep + ym.rawCost) * vatFactor),
-          sameRatio: house.ratio > 0 ? round2(ym.rawCost / (house.ratio / 100) * vatFactor) : null
+          sameRatio: house.ratio > 0 ? round2(ym.rawCost / (house.ratio / 100) * vatFactor) : null,
+          // Why: the extra vodka cost in one serve, the menu gap that covers it, and what one
+          // unit on the menu leaves once VAT is off.
+          extraCost: round2(ym.rawCost - house.rawCost),
+          breakEvenGap: round2((house.rawKeep + ym.rawCost) * vatFactor - house.menuPrice),
+          perUnit: round2(1 / vatFactor)
         };
+      }
+
+      // What each You & Me menu price leaves against today: the venue's own price plus fixed
+      // steps, with the price in play always among the rows.
+      function ladder(m, s, kind) {
+        var steps = (m.ladder || {})[kind === 'table' ? 'table' : 'serve'] || [];
+        var house = s.prices[kind].house;
+        if (!(house > 0)) return [];
+        var current = round2(s.prices[kind].ym);
+        var list = steps.map(function (g) { return round2(house + g); });
+        if (current > 0 && list.indexOf(current) === -1) list.push(current);
+        list.sort(function (a, b) { return a - b; });
+        return list.map(function (p) {
+          var t = {};
+          Object.keys(s).forEach(function (k) { t[k] = s[k]; });
+          t.prices = {};
+          t.prices[kind] = { house: house, ym: p };
+          var c = compare(m, t, kind);
+          return { price: p, gap: round2(p - house), delta: c.delta, deltaBottle: c.deltaBottle,
+            keep: c.ym.keep, ratio: c.ym.ratio, current: p === current };
+        });
       }
 
       // What happens to the venue's own numbers when a share of these serves is You & Me.
@@ -1150,7 +1206,7 @@
       return {
         round2: round2, money: money, amount: amount, signed: signed, cash: cash, signedCash: signedCash, pct: pct,
         deal: deal, dealPrice: dealPrice, bottlePrice: bottlePrice, offer: offer,
-        serves: serves, suggested: suggested, compare: compare, mix: mix, month: month,
+        serves: serves, suggested: suggested, compare: compare, ladder: ladder, mix: mix, month: month,
         pourLabel: pourLabel, offerText: offerText, marginText: marginText
       };
     })();
@@ -1485,6 +1541,33 @@
         $('useSuggested').classList.toggle('hidden', !showSuggest);
         setText('useSuggested', 'Set to ' + money(suggestion) + ' (today + ' + amount(M.uplift) + ')');
 
+        // The ladder: what each menu price leaves against today
+        var rows = YM.ladder(M, state, kind);
+        $('ladderPanel').classList.toggle('hidden', rows.length === 0);
+        $('ladder').className = 'ladder' + (isServe ? '' : ' no-bottle');
+        $('ladder').innerHTML = '<div class="ladder-head"><span>On the menu</span><span>Per ' + word.one + '</span>' +
+          (isServe ? '<span>Per bottle</span>' : '') + '<span>Ratio</span></div>' +
+          rows.map(function (r) {
+            return '<button type="button" class="ladder-row' + (r.current ? ' current' : '') +
+              (r.delta > 0 ? ' up' : (r.delta < 0 ? ' down' : '')) + '" data-price="' + r.price + '"' +
+              (r.current ? ' aria-current="true"' : '') + '>' +
+              '<span class="l-price">' + amount(r.price) + '</span>' +
+              '<span class="l-delta">' + signed(r.delta) + '</span>' +
+              (isServe ? '<span class="l-delta">' + signed(r.deltaBottle) + '</span>' : '') +
+              '<span class="l-ratio">' + YM.pct(r.ratio) + '</span></button>';
+          }).join('');
+        var why;
+        if (c.extraCost > 0) {
+          why = (isServe ? 'The vodka in a You & Me ' + word.one + ' costs ' + money(c.extraCost) + ' more than today.'
+            : 'A You & Me bottle costs ' + money(c.extraCost) + ' more than your bottle today.') +
+            ' A menu price ' + money(c.breakEvenGap) + ' above today covers it, and every ' + M.currency +
+            '1 on top leaves you ' + money(c.perUnit) + ' after VAT.';
+        } else {
+          why = 'You & Me costs no more than your vodka today, and every ' + M.currency +
+            '1 on the menu leaves you ' + money(c.perUnit) + ' after VAT.';
+        }
+        setText('ladderNote', why + ' Tap a row to set that price.');
+
         // The working
         setInput('housePrice', state.prices[kind].house);
         setInput('ymPrice', state.prices[kind].ym);
@@ -1673,6 +1756,14 @@
 
         $('useSuggested').addEventListener('click', function () {
           state.auto[state.serve] = true;
+          render();
+        });
+
+        $('ladder').addEventListener('click', function (e) {
+          var row = e.target.closest ? e.target.closest('.ladder-row') : null;
+          if (!row) return;
+          state.prices[state.serve].ym = Number(row.dataset.price);
+          state.auto[state.serve] = false;
           render();
         });
 
